@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Ludo King 🎲</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #180e2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100svh;
+            width: 100%;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 15% 20%, rgba(120, 60, 240, .22) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 85% 75%, rgba(0, 180, 200, .18) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 30% at 50% 50%, rgba(240, 100, 60, .1) 0%, transparent 60%);
+        }
+
+        /* ============================
+   SCREENS
+============================ */
+        .sc {
+            display: none;
+            position: fixed;
+            inset: 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 1rem
+        }
+
+        .sc.on {
+            display: flex
+        }
+
+        /* ============================
+   HOME SCREEN
+============================ */
+        #sh {
+            gap: 1.1rem;
+            text-align: center
+        }
+
+        .logo {
+            font-size: clamp(2.2rem, 9vw, 3.8rem);
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -1px;
+            line-height: 1
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, #ffd600 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .logo-sub {
+            font-size: .9rem;
+            color: rgba(255, 255, 255, .55);
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase
+        }
+
+        .dice-anim {
+            display: flex;
+            gap: .8rem;
+            justify-content: center;
+            font-size: 2.4rem
+        }
+
+        .da1 {
+            animation: da1 3s ease-in-out infinite
+        }
+
+        .da2 {
+            animation: da1 3s ease-in-out infinite .5s
+        }
+
+        .da3 {
+            animation: da1 3s ease-in-out infinite 1s
+        }
+
+        @keyframes da1 {
+
+            0%,
+            100% {
+                transform: rotate(0)scale(1)
+            }
+
+            50% {
+                transform: rotate(15deg)scale(1.15)
+            }
+        }
+
+        .mode-label {
+            font-size: .85rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, .65);
+            text-transform: uppercase;
+            letter-spacing: .08em
+        }
+
+        .mode-btns {
+            display: flex;
+            gap: .75rem;
+            justify-content: center
+        }
+
+        .mbtn {
+            padding: .6rem 1.5rem;
+            border-radius: 100px;
+            border: 2px solid rgba(255, 255, 255, .18);
+            background: rgba(255, 255, 255, .07);
+            color: rgba(255, 255, 255, .8);
+            font-size: .9rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all .22s;
+            font-family: 'Nunito', sans-serif
+        }
+
+        .mbtn:hover,
+        .mbtn.sel {
+            background: rgba(255, 214, 0, .18);
+            border-color: #ffd600;
+            color: #ffd600;
+            box-shadow: 0 0 18px rgba(255, 214, 0, .25)
+        }
+
+        .btn-go {
+            padding: 1rem 3.2rem;
+            border-radius: 100px;
+            border: none;
+            background: linear-gradient(135deg, #ffd600, #ff7c00);
+            color: #1a0a2e;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: .02em;
+            box-shadow: 0 4px 28px rgba(255, 214, 0, .45);
+            transition: all .28s;
+            font-family: 'Nunito', sans-serif
+        }
+
+        .btn-go:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 36px rgba(255, 214, 0, .6)
+        }
+
+        .credits {
+            font-size: .72rem;
+            color: rgba(255, 255, 255, .22)
+        }
+
+        /* ============================
+   GAME SCREEN
+============================ */
+        #sg {
+            padding: .4rem .5rem;
+            gap: .45rem;
+            overflow: hidden;
+            max-width: 540px;
+            width: 100%;
+            margin: 0 auto
+        }
+
+        /* top bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%
+        }
+
+        .gtitle {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -.5px
+        }
+
+        .gtitle em {
+            background: linear-gradient(90deg, #ffd600, #ff7c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-style: normal
+        }
+
+        .iconbtns {
+            display: flex;
+            gap: .35rem
+        }
+
+        .ic {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            background: rgba(255, 255, 255, .07);
+            color: #fff;
+            font-size: .9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .18s;
+            flex-shrink: 0
+        }
+
+        .ic:hover {
+            background: rgba(255, 255, 255, .18);
+            border-color: rgba(255, 255, 255, .3)
+        }
+
+        /* players strip */
+        .pstrip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: .4rem;
+            width: 100%
+        }
+
+        .pc {
+            border-radius: .75rem;
+            padding: .42rem .3rem;
+            text-align: center;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, .05);
+            transition: all .28s;
+            cursor: default
+        }
+
+        .pc.active {
+            border-color: var(--pcol);
+            background: rgba(255, 255, 255, .11);
+            transform: scale(1.04);
+            box-shadow: 0 0 14px rgba(255, 255, 255, .08)
+        }
+
+        .pcn {
+            font-size: .62rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .04em
+        }
+
+        .pdots {
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+            margin-top: .22rem
+        }
+
+        .pd {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(0, 0, 0, .16);
+            transition: all .28s
+        }
+
+        .pd.yard {
+            opacity: .25
+        }
+
+        .pd.board {
+            opacity: .85
+        }
+
+        .pd.done {
+            opacity: 1;
+            box-shadow: 0 0 5px currentColor
+        }
+
+        /* board */
+        .bwrap {
+            width: 100%;
+            aspect-ratio: 1;
+            flex-shrink: 0;
+            max-height: calc(100svh - 220px);
+            max-width: min(100%, calc(100svh - 220px));
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* board grid */
+        #board {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            border-radius: .9rem;
+            overflow: hidden;
+            background: #f9f5ec;
+            box-shadow: 0 8px 48px rgba(0, 0, 0, .58), 0 0 0 3px rgba(255, 255, 255, .1), 0 0 0 6px rgba(255, 255, 255, .04);
+        }
+
+        .b {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: .35px solid rgba(0, 0, 0, .07);
+            overflow: hidden;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        /* home zones */
+        .hz-r {
+            background: #e8404a !important;
+            border: none !important
+        }
+
+        .hz-g {
+            background: #27ae60 !important;
+            border: none !important
+        }
+
+        .hz-y {
+            background: #f5c518 !important;
+            border: none !important
+        }
+
+        .hz-b {
+            background: #2980b9 !important;
+            border: none !important
+        }
+
+        /* inner home yard */
+        .hy {
+            width: 72%;
+            height: 72%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .42);
+            cursor: pointer;
+            transition: transform .18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative
+        }
+
+        .hy:hover {
+            transform: scale(1.1)
+        }
+
+        /* colored home stretch path */
+        .p-r {
+            background: rgba(232, 64, 74, .16) !important
+        }
+
+        .p-g {
+            background: rgba(39, 174, 96, .16) !important
+        }
+
+        .p-y {
+            background: rgba(245, 197, 24, .16) !important
+        }
+
+        .p-b {
+            background: rgba(41, 128, 185, .16) !important
+        }
+
+        /* safe squares */
+        .saf::after {
+            content: '★';
+            position: absolute;
+            font-size: clamp(.32rem, .7cqi, .52rem);
+            color: rgba(0, 160, 0, .3);
+            pointer-events: none
+        }
+
+        /* start squares */
+        .ss-r {
+            background: rgba(232, 64, 74, .22) !important
+        }
+
+        .ss-g {
+            background: rgba(39, 174, 96, .22) !important
+        }
+
+        .ss-y {
+            background: rgba(245, 197, 24, .22) !important
+        }
+
+        .ss-b {
+            background: rgba(41, 128, 185, .22) !important
+        }
+
+        /* highlight movable target */
+        .hl {
+            background: rgba(255, 220, 0, .48) !important;
+            animation: hlp .55s ease-in-out infinite alternate !important;
+            cursor: pointer !important;
+            z-index: 5 !important
+        }
+
+        @keyframes hlp {
+            from {
+                background: rgba(255, 220, 0, .28) !important
+            }
+
+            to {
+                background: rgba(255, 220, 0, .68) !important
+            }
+        }
+
+        /* tokens */
+        .tok {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, .22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(.38rem, .7cqi, .62rem);
+            font-weight: 900;
+            color: rgba(0, 0, 0, .42);
+            cursor: pointer;
+            z-index: 15;
+            transition: all .32s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(0, 0, 0, .15);
+            width: 65%;
+            height: 65%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .tok:hover:not(.yard-tok) {
+            transform: translate(-50%, -50%) scale(1.22) !important;
+            z-index: 30
+        }
+
+        .tok.movable {
+            animation: tb .5s ease-in-out infinite alternate;
+            cursor: pointer
+        }
+
+        @keyframes tb {
+            from {
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            to {
+                transform: translate(-50%, -50%) scale(1.2) translateY(-1px)
+            }
+        }
+
+        .tok.capturing {
+            animation: tc .38s ease
+        }
+
+        @keyframes tc {
+            0% {
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.65)
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1)
+            }
+        }
+
+        .tok.yard-tok {
+            position: relative;
+            left: auto;
+            top: auto;
+            transform: none;
+            width: 65%;
+            height: 65%;
+            cursor: pointer
+        }
+
+        .tok.yard-tok.movable {
+            animation: ytb .5s ease-in-out infinite alternate
+        }
+
+        @keyframes ytb {
+            from {
+                transform: scale(1)
+            }
+
+            to {
+                transform: scale(1.2)
+            }
+        }
+
+        /* center */
+        .center-cell {
+            background: #f9f5ec !important;
+            position: relative;
+            overflow: hidden
+        }
+
+        .ctr-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none
+        }
+
+        .ctr-bg div {
+            position: absolute;
+            inset: 0
+        }
+
+        /* ============================
+   DICE + INFO ROW
+============================ */
+        .dicerow {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: 100%;
+            flex-wrap: nowrap
+        }
+
+        .turninfo {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: .9rem;
+            padding: .48rem .8rem;
+            min-width: 0
+        }
+
+        .tic {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .titxt {
+            min-width: 0
+        }
+
+        .tiname {
+            font-size: .78rem;
+            font-weight: 900;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .tistatus {
+            font-size: .62rem;
+            color: rgba(255, 255, 255, .48);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .dicewrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .3rem;
+            flex-shrink: 0
+        }
+
+        .dice {
+            width: 56px;
+            height: 56px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #fff 0%, #f0f0f0 100%);
+            cursor: pointer;
+            display: grid;
+            grid-template-areas: 'a . b' 'c d e' 'f . g';
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            padding: 9px;
+            gap: 4px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 2px rgba(255, 255, 255, .1);
+            transition: transform .15s, box-shadow .15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dice::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .3) 0%, transparent 55%);
+            border-radius: 13px;
+            pointer-events: none
+        }
+
+        .dice:hover:not(.off) {
+            transform: scale(1.07);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .9)
+        }
+
+        .dice:active:not(.off) {
+            transform: scale(.93)
+        }
+
+        .dice.rolling {
+            animation: dr .55s ease
+        }
+
+        @keyframes dr {
+            0% {
+                transform: rotate(0)scale(1)
+            }
+
+            25% {
+                transform: rotate(-20deg)scale(.88)
+            }
+
+            55% {
+                transform: rotate(14deg)scale(1.07)
+            }
+
+            80% {
+                transform: rotate(-7deg)scale(.97)
+            }
+
+            100% {
+                transform: rotate(0)scale(1)
+            }
+        }
+
+        .dice.off {
+            opacity: .5;
+            cursor: default;
+            pointer-events: none
+        }
+
+        .dot {
+            grid-area: var(--ga);
+            border-radius: 50%;
+            background: #1a0a2e;
+            width: 100%;
+            height: 100%;
+            display: none
+        }
+
+        .dot.v {
+            display: block
+        }
+
+        .btnroll {
+            padding: .44rem 1.15rem;
+            border-radius: 100px;
+            border: none;
+            font-size: .82rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all .22s;
+            font-family: 'Nunito', sans-serif;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .2)
+        }
+
+        .btnroll:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .3)
+        }
+
+        .btnroll:disabled {
+            opacity: .45;
+            cursor: default;
+            pointer-events: none
+        }
+
+        /* message */
+        .msgbar {
+            width: 100%;
+            background: rgba(255, 255, 255, .07);
+            border-radius: .8rem;
+            border: 1px solid rgba(255, 255, 255, .1);
+            padding: .42rem 1rem;
+            text-align: center;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .msg {
+            font-size: .8rem;
+            font-weight: 700;
+            color: #fff;
+            transition: all .22s
+        }
+
+        .msg.pop {
+            animation: pop .38s ease
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(.9);
+                opacity: .2
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        /* ============================
+   WIN SCREEN
+============================ */
+        #sw {
+            gap: 1.2rem;
+            text-align: center
+        }
+
+        .we {
+            font-size: 5.5rem;
+            animation: wb 1.1s ease-in-out infinite alternate;
+            filter: drop-shadow(0 4px 16px rgba(255, 214, 0, .4))
+        }
+
+        @keyframes wb {
+            from {
+                transform: rotate(-7deg)scale(1)
+            }
+
+            to {
+                transform: rotate(7deg)scale(1.15)
+            }
+        }
+
+        .wt {
+            font-size: clamp(1.8rem, 7vw, 3.2rem);
+            font-weight: 900;
+            color: #fff
+        }
+
+        .ws {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, .6);
+            font-weight: 700
+        }
+
+        .btn-pa {
+            padding: 1rem 2.8rem;
+            border-radius: 100px;
+            border: none;
+            background: linear-gradient(135deg, #ffd600, #ff7c00);
+            color: #1a0a2e;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 28px rgba(255, 214, 0, .45);
+            transition: all .28s;
+            font-family: 'Nunito', sans-serif
+        }
+
+        .btn-pa:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 36px rgba(255, 214, 0, .6)
+        }
+
+        /* confetti */
+        .cfa {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 999
+        }
+
+        .cfp {
+            position: absolute;
+            top: -14px;
+            border-radius: 2px;
+            animation: cff linear infinite forwards;
+            opacity: 0
+        }
+
+        @keyframes cff {
+            0% {
+                opacity: 1;
+                transform: translateY(-10px) rotate(0) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(105vh) rotate(540deg) scale(.6)
+            }
+        }
+
+        /* ============================
+   TOAST
+============================ */
+        .toast {
+            position: fixed;
+            top: .9rem;
+            left: 50%;
+            z-index: 9999;
+            transform: translateX(-50%) translateY(-80px);
+            background: rgba(20, 10, 45, .96);
+            color: #fff;
+            padding: .58rem 1.5rem;
+            border-radius: 100px;
+            font-size: .88rem;
+            font-weight: 800;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .45);
+            border: 1px solid rgba(255, 255, 255, .14);
+            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+            white-space: nowrap;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.on {
+            transform: translateX(-50%) translateY(0)
+        }
+
+        /* responsive tweaks */
+        @media(max-width:360px) {
+            .dice {
+                width: 48px;
+                height: 48px;
+                padding: 7px
+            }
+
+            .btnroll {
+                padding: .38rem .9rem;
+                font-size: .75rem
+            }
+
+            .pstrip {
+                gap: .3rem
+            }
+        }
+
+        @media(min-width:600px) {
+            #sg {
+                max-width: 500px
+            }
+
+            .bwrap {
+                max-height: calc(100svh - 230px);
+                max-width: min(calc(100svh - 230px), 500px)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ======================== HOME ======================== -->
+    <div class="sc on" id="sh">
+        <div class="logo">🎲 <span>LUDO KING</span></div>
+        <div class="logo-sub">Classic Board Game</div>
+        <div class="dice-anim"><span class="da1">🎲</span><span class="da2">🎯</span><span class="da3">🏆</span></div>
+        <div class="mode-label">Select Players</div>
+        <div class="mode-btns">
+            <button class="mbtn" data-n="2">2 Players</button>
+            <button class="mbtn sel" data-n="4">4 Players</button>
+        </div>
+        <button class="btn-go" id="btnStart">▶ &nbsp;START GAME</button>
+        <div class="credits">Red · Green · Yellow · Blue</div>
+    </div>
+
+    <!-- ======================== GAME ======================== -->
+    <div class="sc" id="sg">
+        <div class="topbar">
+            <div class="gtitle">🎲 <em>LUDO KING</em></div>
+            <div class="iconbtns">
+                <button class="ic" id="btnHome" title="Home">🏠</button>
+                <button class="ic" id="btnRestart" title="Restart">↺</button>
+            </div>
+        </div>
+        <div class="pstrip" id="pstrip"></div>
+        <div class="bwrap">
+            <div id="board"></div>
+        </div>
+        <div class="dicerow">
+            <div class="turninfo">
+                <div class="tic" id="ticol"></div>
+                <div class="titxt">
+                    <div class="tiname" id="tiname">Red's Turn</div>
+                    <div class="tistatus" id="tistatus">Roll the dice!</div>
+                </div>
+            </div>
+            <div class="dicewrap">
+                <div class="dice" id="dice" onclick="rollDice()">
+                    <div class="dot" id="d0" style="--ga:a"></div>
+                    <div class="dot" id="d1" style="--ga:b"></div>
+                    <div class="dot" id="d2" style="--ga:c"></div>
+                    <div class="dot" id="d3" style="--ga:d"></div>
+                    <div class="dot" id="d4" style="--ga:e"></div>
+                    <div class="dot" id="d5" style="--ga:f"></div>
+                    <div class="dot" id="d6" style="--ga:g"></div>
+                </div>
+                <button class="btnroll" id="btnRoll" onclick="rollDice()">ROLL</button>
+            </div>
+        </div>
+        <div class="msgbar">
+            <div class="msg" id="msgtxt">🎲 Roll the dice to start!</div>
+        </div>
+    </div>
+
+    <!-- ======================== WIN ======================== -->
+    <div class="sc" id="sw">
+        <div class="cfa" id="cfa"></div>
+        <div class="we" id="we">🏆</div>
+        <div class="wt" id="wt">Red Wins!</div>
+        <div class="ws">Congratulations! 🎉</div>
+        <button class="btn-pa" id="btnPA">🎲 Play Again</button>
+    </div>
+
+    <script>
+        /* ============================================================
+           LUDO KING — Full Game Engine
+        ============================================================ */
+
+        // Player colours
+        const COLS = ['red', 'green', 'yellow', 'blue'];
+        const CNAME = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
+        const CHEX = { red: '#e8404a', green: '#27ae60', yellow: '#f5c518', blue: '#2980b9' };
+        const CHOME = { red: '#ffeaea', green: '#e0faea', yellow: '#fffbe0', blue: '#e0f0ff' };
+
+        // Board: 15×15 virtual grid
+        // Main path: 52 cells, [row,col], starts at Red's entry
+        const MP = [
+            [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],          // 0-4
+            [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],        // 5-10
+            [7, 0], [6, 0],                                 // 11-12
+            [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],              // 13-17
+            [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],        // 18-23
+            [0, 7],                                       // 24
+            [0, 8],                                       // 25 (yellow start)
+            [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],              // 26-30
+            [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],   // 31-36
+            [7, 14],                                      // 37
+            [8, 14],                                      // 38 (blue start)
+            [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],          // 39-43
+            [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],   // 44-49
+            [14, 7],                                      // 50
+            [13, 7],                                      // 51
+        ];
+
+        // Home stretch — 5 coloured squares leading to centre (step 1..5)
+        const HS = {
+            red: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]],  // up col7
+            green: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]],       // right row7
+            yellow: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],       // down col7
+            blue: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],   // left row7
+        };
+
+        // Entry point (main path index where token comes out from yard)
+        const ENTRY = { red: 0, green: 13, yellow: 26, blue: 39 };
+
+        // Safe squares (cannot be captured there)
+        const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+        // Yard positions in the home corner grid
+        const YARD_CELLS = {
+            red: [[1, 1], [1, 4], [4, 1], [4, 4]],
+            green: [[1, 10], [1, 13], [4, 10], [4, 13]],
+            yellow: [[10, 1], [10, 4], [13, 1], [13, 4]],
+            blue: [[10, 10], [10, 13], [13, 10], [13, 13]],
+        };
+
+        // Token state: pos=-1(yard) | 0-51(main path) | 100+n(home stretch,n=1-5) | 200(done)
+        let G = {};
+        let numPlayers = 4;
+
+        function newGame(np) {
+            numPlayers = np;
+            G = {
+                np,
+                cur: 0,                            // current player index
+                rolled: false,
+                phase: 'roll',                     // 'roll' | 'move'
+                dval: 0,
+                active: COLS.map((_, i) => np === 2 ? (i === 0 || i === 3) : i < np),
+                tokens: {},
+                moveCount: 0,
+            };
+            COLS.forEach(c => {
+                G.tokens[c] = Array.from({ length: 4 }, () => ({ pos: -1, done: false }));
+            });
+            buildBoard();
+            buildStrip();
+            renderAll();
+            updateDiceStyle();
+            setMsg('🎲 Roll the dice to start!');
+            showDice(1);
+            show('sg');
+        }
+
+        /* ============================================================
+           BOARD CONSTRUCTOR
+        ============================================================ */
+        function buildBoard() {
+            const bd = document.getElementById('board');
+            bd.innerHTML = '';
+            for (let r = 0; r < 15; r++) {
+                for (let c = 0; c < 15; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'b';
+                    cell.id = `b${r}_${c}`;
+                    applyStaticStyle(cell, r, c);
+                    bd.appendChild(cell);
+                }
+            }
+            // inject yard slots and centre
+            COLS.forEach(col => buildYardSlots(col));
+            buildCentre();
+        }
+
+        function applyStaticStyle(cell, r, c) {
+            // Home corner zones (outer)
+            if (r < 6 && c < 6) { cell.classList.add('hz-r'); return; }
+            if (r < 6 && c > 8) { cell.classList.add('hz-g'); return; }
+            if (r > 8 && c < 6) { cell.classList.add('hz-y'); return; }
+            if (r > 8 && c > 8) { cell.classList.add('hz-b'); return; }
+            // Centre 3×3
+            if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
+                if (r === 7 && c === 7) cell.classList.add('center-cell');
+                return;
+            }
+            // Home stretch paths
+            if (r >= 9 && r <= 13 && c === 7) { cell.classList.add('p-r'); return; }
+            if (r >= 1 && r <= 5 && c === 7) { cell.classList.add('p-y'); return; }
+            if (r === 7 && c >= 1 && c <= 5) { cell.classList.add('p-g'); return; }
+            if (r === 7 && c >= 9 && c <= 13) { cell.classList.add('p-b'); return; }
+            // Start squares
+            if (r === 13 && c === 6) cell.classList.add('ss-r');
+            if (r === 6 && c === 1) cell.classList.add('ss-g');
+            if (r === 1 && c === 8) cell.classList.add('ss-y');
+            if (r === 8 && c === 13) cell.classList.add('ss-b');
+            // Safe/star squares
+            const pi = MP.findIndex(([pr, pc]) => pr === r && pc === c);
+            if (pi !== -1 && SAFE.has(pi)) cell.classList.add('saf');
+        }
+
+        function buildYardSlots(col) {
+            YARD_CELLS[col].forEach(([r, c], i) => {
+                const cell = document.getElementById(`b${r}_${c}`);
+                if (!cell) return;
+                cell.style.background = CHOME[col];
+                cell.style.border = 'none';
+                const slot = document.createElement('div');
+                slot.className = 'hy';
+                slot.id = `hy_${col}_${i}`;
+                cell.appendChild(slot);
+            });
+        }
+
+        function buildCentre() {
+            const cell = document.getElementById('b7_7');
+            if (!cell) return;
+            // Triangles
+            const bg = document.createElement('div');
+            bg.className = 'ctr-bg';
+            [
+                { clip: 'polygon(0 0,50% 50%,100% 0)', color: CHEX.red },
+                { clip: 'polygon(100% 0,50% 50%,100% 100%)', color: CHEX.green },
+                { clip: 'polygon(0 100%,50% 50%,100% 100%)', color: CHEX.blue },
+                { clip: 'polygon(0 0,50% 50%,0 100%)', color: CHEX.yellow },
+            ].forEach(({ clip, color }) => {
+                const d = document.createElement('div');
+                d.style.cssText = `position:absolute;inset:0;background:${color};clip-path:${clip};opacity:.82`;
+                bg.appendChild(d);
+            });
+            const circle = document.createElement('div');
+            circle.style.cssText = 'position:absolute;width:44%;height:44%;border-radius:50%;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:3';
+            circle.textContent = '🏠';
+            cell.appendChild(bg);
+            cell.appendChild(circle);
+        }
+
+        /* ============================================================
+           PLAYER STRIP
+        ============================================================ */
+        function buildStrip() {
+            const s = document.getElementById('pstrip');
+            s.innerHTML = '';
+            COLS.forEach((c, i) => {
+                if (!G.active[i]) return;
+                const d = document.createElement('div');
+                d.className = 'pc'; d.id = `pc_${c}`;
+                d.style.setProperty('--pcol', CHEX[c]);
+                d.innerHTML = `<div class="pcn" style="color:${CHEX[c]}">${CNAME[c]}</div>
+      <div class="pdots" id="pd_${c}">
+        ${[0, 1, 2, 3].map(j => `<div class="pd yard" id="pd_${c}_${j}" style="background:${CHEX[c]};color:${CHEX[c]}"></div>`).join('')}
+      </div>`;
+                s.appendChild(d);
+            });
+        }
+
+        /* ============================================================
+           DICE
+        ============================================================ */
+        // Dot layout: grid-areas a..g
+        // 1=[d], 2=[a,g], 3=[a,d,g], 4=[a,b,f,g], 5=[a,b,d,f,g], 6=[a,b,c,e,f,g]
+        const DOTCONF = {
+            1: [3], 2: [0, 6], 3: [0, 3, 6], 4: [0, 1, 5, 6], 5: [0, 1, 3, 5, 6], 6: [0, 1, 2, 4, 5, 6]
+        };
+        function showDice(n) {
+            for (let i = 0; i <= 6; i++) {
+                const el = document.getElementById('d' + i);
+                if (el) el.classList.toggle('v', DOTCONF[n]?.includes(i) || false);
+            }
+        }
+
+        function rollDice() {
+            if (G.rolled || G.phase !== 'roll') return;
+            if (!G.active[G.cur]) { nextTurn(); return; }
+            const dice = document.getElementById('dice');
+            const btn = document.getElementById('btnRoll');
+            btn.disabled = true; dice.classList.add('rolling');
+            let t = 0;
+            const id = setInterval(() => {
+                showDice(1 + ~~(Math.random() * 6));
+                if (++t > 9) {
+                    clearInterval(id);
+                    dice.classList.remove('rolling');
+                    const v = 1 + ~~(Math.random() * 6);
+                    G.dval = v; G.rolled = true; G.phase = 'move';
+                    showDice(v);
+                    onRolled(v);
+                }
+            }, 72);
+        }
+
+        function onRolled(v) {
+            const col = COLS[G.cur];
+            showToast(`${CNAME[col]} rolled ${v}! 🎲`);
+            const mv = getMovable(col, v);
+            if (!mv.length) {
+                setMsg(`${CNAME[col]} rolled ${v} — no moves! Skipping... ⏭`);
+                setTimeout(nextTurn, 1350);
+                return;
+            }
+            highlightMovable(col, mv);
+            setMsg(`${CNAME[col]} rolled ${v}! Tap a highlighted token. ✨`);
+            updateInfo();
+        }
+
+        /* ============================================================
+           MOVE LOGIC
+        ============================================================ */
+        function getMovable(col, v) {
+            return G.tokens[col].reduce((acc, tok, i) => {
+                if (tok.done) return acc;
+                if (tok.pos === -1) { if (v === 6) acc.push(i); return acc; }
+                if (tok.pos >= 100) { if ((tok.pos - 100) + v <= 6) acc.push(i); return acc; }
+                const dist = (tok.pos - ENTRY[col] + 52) % 52;
+                if (dist + v <= 57) acc.push(i);
+                return acc;
+            }, []);
+        }
+
+        function highlightMovable(col, mvList) {
+            clearHL();
+            mvList.forEach(i => {
+                const tok = G.tokens[col][i];
+                const te = document.getElementById(`tok_${col}_${i}`);
+                if (te) { te.classList.add('movable'); te.onclick = () => doMove(col, i); }
+                if (tok.pos === -1) {
+                    const hs = document.getElementById(`hy_${col}_${i}`);
+                    if (hs) { hs.classList.add('hl'); hs.onclick = () => doMove(col, i); }
+                }
+            });
+        }
+
+        function clearHL() {
+            document.querySelectorAll('.tok').forEach(t => { t.classList.remove('movable'); t.onclick = null });
+            document.querySelectorAll('.hy').forEach(h => { h.classList.remove('hl'); h.onclick = null });
+        }
+
+        function doMove(col, ti) {
+            if (G.phase !== 'move' || COLS[G.cur] !== col) return;
+            clearHL();
+            const tok = G.tokens[col][ti];
+            const v = G.dval;
+            let extra = false;
+
+            if (tok.pos === -1) {
+                // Exit yard
+                tok.pos = ENTRY[col];
+                if (v === 6) extra = true;
+                showToast(`${CNAME[col]} enters the board! 🚀`);
+                doCapture(col, ti, tok.pos);
+            } else if (tok.pos >= 100) {
+                // In home stretch
+                const step = tok.pos - 100, ns = step + v;
+                if (ns >= 6) { tok.pos = 200; tok.done = true; extra = true; showToast(`🎉 ${CNAME[col]} token HOME!`); }
+                else { tok.pos = 100 + ns; }
+            } else {
+                // On main path
+                const dist = (tok.pos - ENTRY[col] + 52) % 52, nd = dist + v;
+                if (nd >= 52) { tok.pos = 100 + (nd - 52); }
+                else { tok.pos = (ENTRY[col] + nd) % 52; doCapture(col, ti, tok.pos); }
+                if (v === 6) extra = true;
+            }
+
+            G.rolled = false;
+            G.moveCount++;
+            renderAll();
+            if (checkWin(col)) { setTimeout(() => winGame(col), 380); return; }
+
+            if (extra) {
+                G.phase = 'roll';
+                setMsg(`🎊 ${CNAME[col]} gets another turn!`);
+                document.getElementById('btnRoll').disabled = false;
+                document.getElementById('btnRoll').style.animation = 'none';
+            } else {
+                setTimeout(nextTurn, 300);
+            }
+        }
+
+        function doCapture(ac, ati, pos) {
+            if (SAFE.has(pos)) return;
+            COLS.forEach((c, ci) => {
+                if (c === ac || !G.active[ci]) return;
+                G.tokens[c].forEach((tok, ti) => {
+                    if (!tok.done && tok.pos === pos) {
+                        tok.pos = -1;
+                        showToast(`💥 ${CNAME[ac]} CAPTURES ${CNAME[c]}!`);
+                        setTimeout(() => {
+                            const el = document.getElementById(`tok_${c}_${ti}`);
+                            if (el) el.classList.add('capturing');
+                        }, 50);
+                    }
+                });
+            });
+        }
+
+        function checkWin(col) { return G.tokens[col].every(t => t.done); }
+
+        function nextTurn() {
+            G.rolled = false; G.phase = 'roll';
+            document.getElementById('btnRoll').disabled = false;
+            clearHL();
+            let n = (G.cur + 1) % 4, tries = 0;
+            while (!G.active[n] && tries < 4) { n = (n + 1) % 4; tries++; }
+            G.cur = n;
+            renderAll(); updateInfo(); updateDiceStyle();
+            setMsg(`${CNAME[COLS[G.cur]]}'s turn — Roll the dice! 🎲`);
+        }
+
+        /* ============================================================
+           RENDER
+        ============================================================ */
+        function renderAll() {
+            // Remove all tokens
+            document.querySelectorAll('.tok').forEach(t => t.remove());
+
+            // Group on-board tokens by cell
+            const cellMap = {};
+            COLS.forEach((col, ci) => {
+                if (!G.active[ci]) return;
+                G.tokens[col].forEach((tok, ti) => {
+                    if (tok.pos === -1 || tok.done) return;
+                    let cid;
+                    if (tok.pos >= 100) {
+                        const st = tok.pos - 100;
+                        const [r, c] = HS[col][st - 1];
+                        cid = `b${r}_${c}`;
+                    } else {
+                        const [r, c] = MP[tok.pos];
+                        cid = `b${r}_${c}`;
+                    }
+                    if (!cellMap[cid]) cellMap[cid] = [];
+                    cellMap[cid].push({ col, ti });
+                });
+            });
+
+            // Place on-board tokens
+            Object.entries(cellMap).forEach(([cid, group]) => {
+                const cell = document.getElementById(cid);
+                if (!cell) return;
+                const multi = group.length > 1;
+                // Offset positions for stacks of 2,3,4
+                const offsets = [
+                    [[0, 0]],
+                    [[-20, -20], [20, 20]],
+                    [[-18, -18], [18, -18], [0, 20]],
+                    [[-18, -18], [18, -18], [-18, 18], [18, 18]],
+                ];
+                const offs = offsets[Math.min(group.length - 1, 3)];
+                group.forEach(({ col, ti }, idx) => {
+                    const t = makeTok(col, ti);
+                    if (multi) {
+                        const [ox, oy] = offs[idx] || [0, 0];
+                        t.style.width = '55%'; t.style.height = '55%';
+                        t.style.transform = `translate(calc(-50% + ${ox}%),calc(-50% + ${oy}%))`;
+                    }
+                    cell.appendChild(t);
+                });
+            });
+
+            // Place yard and done tokens in home slots
+            COLS.forEach((col, ci) => {
+                if (!G.active[ci]) return;
+                G.tokens[col].forEach((tok, ti) => {
+                    if (tok.pos === -1 || tok.done) {
+                        const slot = document.getElementById(`hy_${col}_${ti}`);
+                        if (!slot) return;
+                        const t = document.createElement('div');
+                        t.className = 'tok yard-tok';
+                        t.id = `tok_${col}_${ti}`;
+                        t.style.background = CHEX[col];
+                        if (tok.done) { t.textContent = '👑'; t.style.fontSize = '.7em'; }
+                        slot.appendChild(t);
+                    }
+                });
+            });
+
+            updateDots();
+            updatePlayerCards();
+        }
+
+        function makeTok(col, ti) {
+            const t = document.createElement('div');
+            t.className = 'tok';
+            t.id = `tok_${col}_${ti}`;
+            t.style.background = CHEX[col];
+            return t;
+        }
+
+        function updateDots() {
+            COLS.forEach((c, ci) => {
+                if (!G.active[ci]) return;
+                G.tokens[c].forEach((tok, ti) => {
+                    const el = document.getElementById(`pd_${c}_${ti}`);
+                    if (!el) return;
+                    el.className = 'pd ' + (tok.done ? 'done' : tok.pos === -1 ? 'yard' : 'board');
+                });
+            });
+        }
+
+        function updatePlayerCards() {
+            COLS.forEach((c, ci) => {
+                if (!G.active[ci]) return;
+                const el = document.getElementById(`pc_${c}`);
+                if (!el) return;
+                el.classList.toggle('active', ci === G.cur);
+                el.style.setProperty('--pcol', CHEX[c]);
+            });
+        }
+
+        function updateInfo() {
+            const col = COLS[G.cur];
+            document.getElementById('ticol').style.background = CHEX[col];
+            document.getElementById('tiname').textContent = `${CNAME[col]}'s Turn`;
+            const toks = G.tokens[col];
+            const done = toks.filter(t => t.done).length;
+            const board = toks.filter(t => !t.done && t.pos !== -1).length;
+            const yard = toks.filter(t => t.pos === -1).length;
+            document.getElementById('tistatus').textContent = `🏠 ${done} done · 🎯 ${board} playing · 🏡 ${yard} in yard`;
+        }
+
+        function updateDiceStyle() {
+            const col = COLS[G.cur];
+            const dice = document.getElementById('dice');
+            const btn = document.getElementById('btnRoll');
+            dice.style.boxShadow = `0 4px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.9),0 0 0 3px ${CHEX[col]}`;
+            btn.style.background = `linear-gradient(135deg,${CHEX[col]},${CHEX[col]}bb)`;
+            btn.style.color = '#fff';
+            updateInfo();
+        }
+
+        /* ============================================================
+           WIN
+        ============================================================ */
+        function winGame(col) {
+            document.getElementById('wt').innerHTML = `<span style="color:${CHEX[col]}">${CNAME[col]}</span> Wins! 🎉`;
+            document.getElementById('we').textContent = ['🏆', '🥇', '👑', '🌟'][~~(Math.random() * 4)];
+            doConfetti(col);
+            show('sw');
+        }
+
+        function doConfetti(col) {
+            const a = document.getElementById('cfa'); a.innerHTML = '';
+            const cs = [CHEX[col], '#ffd600', '#ff6b35', '#ffffff', '#a8edea', '#ffd6e0', '#c3f0ca'];
+            for (let i = 0; i < 110; i++) {
+                const p = document.createElement('div'); p.className = 'cfp';
+                p.style.cssText = `left:${Math.random() * 100}%;background:${cs[~~(Math.random() * cs.length)]};width:${5 + Math.random() * 9}px;height:${8 + Math.random() * 14}px;animation-duration:${1.6 + Math.random() * 3}s;animation-delay:${Math.random() * 1.2}s;border-radius:${Math.random() > .5 ? '50%' : '2px'}`;
+                a.appendChild(p);
+            }
+        }
+
+        /* ============================================================
+           UTILS
+        ============================================================ */
+        function setMsg(txt) {
+            const el = document.getElementById('msgtxt');
+            el.textContent = txt; el.classList.remove('pop');
+            void el.offsetWidth; el.classList.add('pop');
+        }
+
+        let toastT;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg; el.classList.add('on');
+            clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400);
+        }
+
+        function show(id) {
+            document.querySelectorAll('.sc').forEach(s => s.classList.remove('on'));
+            document.getElementById(id).classList.add('on');
+        }
+
+        /* ============================================================
+           EVENTS
+        ============================================================ */
+        document.querySelectorAll('.mbtn').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.mbtn').forEach(x => x.classList.remove('sel'));
+                b.classList.add('sel'); numPlayers = +b.dataset.n;
+            });
+        });
+        document.getElementById('btnStart').addEventListener('click', () => newGame(numPlayers));
+        document.getElementById('btnPA').addEventListener('click', () => newGame(numPlayers));
+        document.getElementById('btnRestart').addEventListener('click', () => { newGame(numPlayers); showToast('Game restarted! 🔄'); });
+        document.getElementById('btnHome').addEventListener('click', () => show('sh'));
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && document.getElementById('sg').classList.contains('on')) { e.preventDefault(); rollDice(); }
+            if (e.key === 'r' && document.getElementById('sg').classList.contains('on')) { newGame(numPlayers); }
+        });
+
+        // Prevent double-tap zoom on iOS
+        document.addEventListener('touchend', e => { if (e.target.classList.contains('tok') || e.target.classList.contains('hy') || e.target.classList.contains('dice') || e.target.classList.contains('btnroll')) e.preventDefault(); }, { passive: false });
+
+        showDice(6); // show dice face on load
+    </script>
+</body>
+
+</html>
